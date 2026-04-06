@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1923">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>EnduitPro BTP</title>
+<link rel="manifest" id="ml" href="#">
+<style>
+:root{
+  --bg:#0f1923;--s1:#16222f;--s2:#1d2d3d;--s3:#243545;
+  --b1:rgba(255,255,255,.07);--b2:rgba(255,255,255,.14);
+  --g:#38c9a0;--bl:#3a8fff;--or:#ff8c42;--re:#ff5a5a;--ya:#ffb03a;
+  --tx:#dde6f0;--t2:#7d98b0;--t3:#3d5468;
+  --r:8px;--r2:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px}
+body{display:flex;flex-direction:column;overflow:hidden}
+
+.hdr{background:var(--s1);border-bottom:1px solid var(--b1);padding:0 14px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.logo{font-size:16px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo-icon{width:30px;height:30px;background:var(--or);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.logo span{color:var(--or)}
+.hdr-btns{display:flex;gap:6px}
+
+.tabs{background:var(--s1);border-bottom:1px solid var(--b1);display:flex;flex-shrink:0;overflow-x:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:80px;padding:11px 6px;font-size:11px;font-weight:600;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;text-align:center;transition:all .2s;white-space:nowrap;user-select:none}
+.tab.on{color:var(--or);border-bottom-color:var(--or)}
+
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;padding:14px;display:none}
+.page.on{display:block;animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r2);padding:14px;margin-bottom:12px}
+.ct{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t2);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.ct-left{display:flex;align-items:center;gap:6px}
+.ct-left::before{content:'';width:3px;height:12px;background:var(--or);border-radius:2px;display:block}
+
+.btn{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);color:var(--tx);padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap;user-select:none}
+.btn:active{transform:scale(.97)}
+.btn:hover{border-color:var(--b2);background:var(--s3)}
+.btn-g{background:var(--g)!important;color:#000!important;border-color:transparent!important;font-weight:700}
+.btn-g:hover{opacity:.9}
+.btn-or{background:var(--or)!important;color:#000!important;border-color:transparent!important;font-weight:700}
+.btn-re{border-color:var(--re);color:var(--re)}
+.btn-bl{border-color:var(--bl);color:var(--bl)}
+.btn-ya{border-color:var(--ya);color:var(--ya)}
+.sm{padding:5px 10px;font-size:12px}
+.ic{width:32px;height:32px;padding:0;justify-content:center}
+
+.inp{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);color:var(--tx);padding:9px 12px;font-size:14px;font-family:inherit;outline:none;width:100%;transition:border-color .2s}
+.inp:focus{border-color:var(--or)}
+.inp::placeholder{color:var(--t3)}
+select.inp{cursor:pointer}
+.lbl{font-size:11px;color:var(--t2);margin-bottom:4px;display:block;font-weight:500}
+.fg{display:flex;flex-direction:column;gap:4px}
+.frow{display:grid;gap:8px}
+.f2{grid-template-columns:1fr 1fr}
+.f3{grid-template-columns:1fr 1fr 1fr}
+.f4{grid-template-columns:1fr 1fr 1fr 1fr}
+
+/* Stats */
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.sc{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:12px;text-align:center}
+.sv{font-size:20px;font-weight:800;color:var(--or);display:block;font-family:monospace}
+.sl{font-size:11px;color:var(--t2);margin-top:2px}
+.sc.full{grid-column:1/-1}
+.sc.g-col .sv{color:var(--g)}
+
+/* Lignes tableau */
+.lignes-wrap{border-radius:var(--r);overflow:hidden;border:1px solid var(--b1)}
+.ligne{display:flex;align-items:center;border-bottom:1px solid var(--b1);min-height:40px}
+.ligne:last-child{border-bottom:none}
+.ligne.ded{background:rgba(255,90,90,.04)}
+.ligne.head-row{background:var(--s2)}
+.ligne-desig{flex:1;padding:6px 10px;font-size:12px}
+.ligne-desig.ded-lbl{color:var(--re)}
+.ligne-val{padding:6px 8px;font-family:monospace;font-size:12px;text-align:right;white-space:nowrap;min-width:65px}
+.ligne-val.pos{color:var(--g)}
+.ligne-val.neg{color:var(--re)}
+.ligne-val.tot{color:var(--or);font-weight:700;font-size:13px}
+.ligne-act{display:flex;gap:2px;padding:4px 6px;flex-shrink:0}
+
+/* Séparateur bloc/étage/appart */
+.bloc-hdr{background:linear-gradient(135deg,rgba(255,140,66,.15),rgba(255,140,66,.05));border:1px solid rgba(255,140,66,.3);border-radius:var(--r);padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.bloc-hdr-left{display:flex;align-items:center;gap:8px}
+.bloc-badge{background:var(--or);color:#000;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.5px}
+.bloc-title{font-weight:700;font-size:13px}
+.bloc-sub{font-size:11px;color:var(--t2);margin-top:2px}
+.bloc-total{font-family:monospace;font-size:15px;font-weight:800;color:var(--or)}
+
+/* Zone (appartement) */
+.zone-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.zone-hdr{background:var(--s2);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b1)}
+.zone-hdr-left{display:flex;align-items:center;gap:8px}
+.zone-badge{background:rgba(56,201,160,.15);color:var(--g);border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700}
+.zone-title{font-size:13px;font-weight:600}
+.zone-body{padding:10px 14px}
+.zone-total-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--b1)}
+
+/* Résumé article */
+.art-summary{background:var(--s3);border-radius:var(--r);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sum-item{text-align:center}
+.sum-val{font-family:monospace;font-size:16px;font-weight:800}
+.sum-lbl{font-size:10px;color:var(--t2);margin-top:2px}
+
+/* Modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;overflow-y:auto;padding:20px 14px}
+.modal-box{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r2);padding:16px;max-width:520px;margin:0 auto;animation:fi .2s ease}
+.modal-title{font-size:14px;font-weight:800;margin-bottom:14px;color:var(--or);display:flex;align-items:center;gap:6px}
+
+/* Doc aperçu */
+.doc-wrap{background:#fff;border-radius:var(--r2);overflow:hidden;margin-bottom:16px;box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.doc-hdr{background:#1a2332;padding:12px 16px;color:#fff}
+.doc-hdr h3{font-size:12px;font-weight:700;margin-bottom:3px}
+.doc-hdr p{font-size:10px;color:#8ab;margin:1px 0}
+.doc-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.doc-tbl th{background:#e8eff5;color:#1a2332;font-weight:700;padding:6px;border:1px solid #cdd7e0;text-align:center;font-size:10px}
+.doc-tbl td{border:1px solid #dde5ec;padding:4px 6px;color:#222;vertical-align:middle}
+.doc-tbl .r{text-align:right;font-family:monospace}
+.doc-tbl .c{text-align:center}
+.doc-tbl tr.bloc-row td{background:#fff3e0;font-weight:700;color:#7c4a00;font-size:10px;text-transform:uppercase}
+.doc-tbl tr.zone-row td{background:#e8f5f0;font-weight:600;color:#1a5c40;font-size:10px}
+.doc-tbl tr.ded-row td{background:#fff8f8;color:#c00}
+.doc-tbl tr.subtot-row td{background:#e4ecf5;font-weight:700}
+.doc-tbl tr.tot-row td{background:#1a2332;color:#fff;font-weight:700}
+.doc-sign{display:flex;justify-content:space-between;padding:10px 16px;background:#f5f8fb;border-top:2px solid #dde5ec;font-size:11px;color:#555}
+
+/* Pill / Toast */
+.pill{display:inline-block;background:var(--s3);border-radius:20px;padding:3px 10px;font-size:11px;font-family:monospace;color:var(--t2)}
+.pill-or{background:rgba(255,140,66,.15);color:var(--or)}
+.pill-g{background:rgba(56,201,160,.15);color:var(--g)}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+
+/* Preview calcul */
+.preview-box{background:var(--s2);border:1px solid rgba(255,140,66,.2);border-radius:var(--r);padding:10px;margin-bottom:10px;font-size:12px;font-family:monospace;color:var(--g);min-height:36px}
+
+@media(max-width:480px){
+  .f4{grid-template-columns:1fr 1fr}
+  .f3{grid-template-columns:1fr 1fr}
+}
+@media print{
+  .hdr,.tabs,.noprt{display:none!important}
+  .pages{overflow:visible!important;position:relative!important}
+  .page{display:block!important;overflow:visible!important;position:relative!important}
+  body{background:#fff}
+  .doc-tbl tr.bloc-row td,.doc-tbl tr.zone-row td,.doc-tbl tr.ded-row td,.doc-tbl tr.subtot-row td,.doc-tbl tr.tot-row td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .doc-hdr{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">
+    <div class="logo-icon">🪣</div>
+    Enduit<span>Pro</span>
+  </div>
+  <div class="hdr-btns">
+    <button class="btn sm btn-or" onclick="saveData()">💾</button>
+    <button class="btn sm" onclick="window.print()">🖨</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab on"  onclick="goTab(0)">🏗 Projet</div>
+  <div class="tab"    onclick="goTab(1)">📏 Saisie</div>
+  <div class="tab"    onclick="goTab(2)">📋 Récap</div>
+  <div class="tab"    onclick="goTab(3)">📄 Document</div>
+</div>
+
+<div class="pages">
+
+<!-- ══ PAGE 0: PROJET ══ -->
+<div class="page on" id="p0">
+
+  <div class="card">
+    <div class="ct"><div class="ct-left">Informations projet</div></div>
+    <div class="frow f2" style="gap:10px;margin-bottom:10px">
+      <div class="fg">
+        <label class="lbl">Entreprise</label>
+        <input class="inp" id="pp-ent" placeholder="Ex: SARL BTP ALGÉRIE">
+      </div>
+      <div class="fg">
+        <label class="lbl">Maître d'ouvrage</label>
+        <input class="inp" id="pp-moa" placeholder="Ex: S.P.I IMMOBILIER">
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:10px">
+      <label class="lbl">Intitulé du projet</label>
+      <input class="inp" id="pp-titre" placeholder="PROJET DE CONSTRUCTION D'UN ENSEMBLE IMMOBILIER...">
+    </div>
+    <div class="frow f3" style="gap:8px;margin-bottom:10px">
+      <div class="fg">
+        <label class="lbl">N° Attachement</label>
+        <input class="inp" id="pp-nat" value="01">
+      </div>
+      <div class="fg">
+        <label class="lbl">Date</label>
+        <input class="inp" id="pp-date" type="text">
+      </div>
+      <div class="fg">
+        <label class="lbl">Avancement %</label>
+        <input class="inp" id="pp-pct" value="100" type="number" min="1" max="100">
+      </div>
+    </div>
+    <div class="frow f2" style="gap:8px">
+      <div class="fg">
+        <label class="lbl">Prix unitaire enduit (DA/m²)</label>
+        <input class="inp" id="pp-pu" value="0" type="number" step="0.01" oninput="refreshSummary()">
+      </div>
+      <div class="fg">
+        <label class="lbl">Quantité marché (m²)</label>
+        <input class="inp" id="pp-qm" value="0" type="number" step="0.01">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct"><div class="ct-left">Paramètres de calcul (déductions)</div></div>
+    <div class="frow f2" style="gap:10px;margin-bottom:10px">
+      <div class="fg">
+        <label class="lbl">Hauteur sous plafond (m)</label>
+        <input class="inp" id="pp-hsp" value="3.10" type="number" step="0.01">
+      </div>
+      <div class="fg">
+        <label class="lbl">Ht porte calculée (m)</label>
+        <input class="inp" id="pp-hporte" value="2.35" type="number" step="0.01">
+      </div>
+    </div>
+    <div class="frow f2" style="gap:10px;margin-bottom:10px">
+      <div class="fg">
+        <label class="lbl">Ht fenêtre calculée (m)</label>
+        <input class="inp" id="pp-hfen" value="1.34" type="number" step="0.01">
+      </div>
+      <div class="fg">
+        <label class="lbl">Ht linteau (m)</label>
+        <input class="inp" id="pp-hlint" value="0.10" type="number" step="0.01">
+      </div>
+    </div>
+    <div class="frow f2" style="gap:10px">
+      <div class="fg">
+        <label class="lbl">Ht appui fenêtre (m)</label>
+        <input class="inp" id="pp-happ" value="0.06" type="number" step="0.01">
+      </div>
+      <div class="fg">
+        <label class="lbl">Ht caisson VR (m)</label>
+        <input class="inp" id="pp-hcais" value="0.30" type="number" step="0.01">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct"><div class="ct-left">Résumé global</div></div>
+    <div class="sg">
+      <div class="sc"><span class="sv" id="s-pieces">0</span><div class="sl">Emplacements</div></div>
+      <div class="sc g-col"><span class="sv" id="s-total">0.000 m²</span><div class="sl">Total enduit net</div></div>
+      <div class="sc full"><span class="sv" id="s-montant" style="color:var(--ya)">0 DA</span><div class="sl">Montant HT</div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap" class="noprt">
+      <button class="btn btn-or" onclick="goTab(1)">+ Saisir les mesures</button>
+      <button class="btn btn-re sm" onclick="clearAll()">🗑 Vider tout</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ PAGE 1: SAISIE ══ -->
+<div class="page" id="p1">
+
+  <!-- Formulaire de saisie rapide -->
+  <div class="card noprt">
+    <div class="ct"><div class="ct-left">Nouvelle mesure d'enduit</div></div>
+
+    <div class="frow f3" style="gap:8px;margin-bottom:10px">
+      <div class="fg">
+        <label class="lbl">Bloc</label>
+        <input class="inp" id="s-bloc" placeholder="Ex: A, B, C..." list="dl-blocs">
+        <datalist id="dl-blocs"></datalist>
+      </div>
+      <div class="fg">
+        <label class="lbl">Étage</label>
+        <input class="inp" id="s-etage" placeholder="Ex: RDC, 1ER..." list="dl-etages">
+        <datalist id="dl-etages">
+          <option value="RDC"><option value="1ER ÉTAGE"><option value="2ÈME ÉTAGE">
+          <option value="3ÈME ÉTAGE"><option value="4ÈME ÉTAGE"><option value="5ÈME ÉTAGE">
+          <option value="TOITURE">
+        </datalist>
+      </div>
+      <div class="fg">
+        <label class="lbl">Appartement</label>
+        <input class="inp" id="s-appt" placeholder="Ex: APP 01, A-1-1..." list="dl-appts">
+        <datalist id="dl-appts"></datalist>
+      </div>
+    </div>
+
+    <div class="frow f2" style="gap:8px;margin-bottom:10px">
+      <div class="fg">
+        <label class="lbl">Emplacement / Pièce</label>
+        <input class="inp" id="s-empl" placeholder="Ex: SALON, CHAMBRE 1, FAÇADE..." list="dl-empls">
+        <datalist id="dl-empls">
+          <option value="SALON"><option value="CHAMBRE 1"><option value="CHAMBRE 2">
+          <option value="CHAMBRE 3"><option value="CUISINE"><option value="SDB">
+          <option value="WC"><option value="COULOIR"><option value="SÉJOUR">
+          <option value="ENTRÉE"><option value="BALCON"><option value="TERRASSE">
+          <option value="FAÇADE NORD"><option value="FAÇADE SUD"><option value="FAÇADE EST"><option value="FAÇADE OUEST">
+          <option value="CAGE ESCALIER"><option value="PALIER">
+        </datalist>
+      </div>
+      <div class="fg">
+        <label class="lbl">Type de mesure</label>
+        <select class="inp" id="s-type" onchange="updateTypeUI()">
+          <option value="mur">Mur (Long × Haut)</option>
+          <option value="surf">Surface brute (L × l)</option>
+          <option value="porte">Déduction Porte</option>
+          <option value="fenetre">Déduction Fenêtre</option>
+          <option value="pf">Déduction Porte-Fenêtre</option>
+          <option value="autre">Autre (manuel)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- MUR -->
+    <div id="ui-mur">
+      <div class="frow f3" style="gap:8px;margin-bottom:8px">
+        <div class="fg">
+          <label class="lbl">Nbre</label>
+          <input class="inp" id="s-nb" type="number" value="1" min="1" step="0.5" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Longueur (m)</label>
+          <input class="inp" id="s-long" type="number" placeholder="0.00" step="0.01" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Hauteur (m)</label>
+          <input class="inp" id="s-haut" type="number" step="0.01" oninput="previewCalc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- SURFACE -->
+    <div id="ui-surf" style="display:none">
+      <div class="frow f3" style="gap:8px;margin-bottom:8px">
+        <div class="fg">
+          <label class="lbl">Nbre</label>
+          <input class="inp" id="s-nb-s" type="number" value="1" min="1" step="0.5" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Longueur (m)</label>
+          <input class="inp" id="s-long-s" type="number" placeholder="0.00" step="0.01" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Largeur (m)</label>
+          <input class="inp" id="s-larg-s" type="number" placeholder="0.00" step="0.01" oninput="previewCalc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTE -->
+    <div id="ui-porte" style="display:none">
+      <div style="background:rgba(255,90,90,.06);border:1px solid rgba(255,90,90,.2);border-radius:var(--r);padding:8px 12px;margin-bottom:8px;font-size:11px;color:var(--re)">
+        ↓ Déduction : larg_calc=(larg+5cm) × ht_calc. Linteau : (larg+25cm) × ht_linteau
+      </div>
+      <div class="frow f3" style="gap:8px;margin-bottom:8px">
+        <div class="fg">
+          <label class="lbl">Nbre portes</label>
+          <input class="inp" id="s-nb-p" type="number" value="1" min="1" step="1" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Largeur nominale (cm)</label>
+          <input class="inp" id="s-lp" type="number" placeholder="90" step="1" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Ht calc. (m)</label>
+          <input class="inp" id="s-hp" type="number" step="0.01" oninput="previewCalc()">
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:8px">
+        <label class="lbl">Déduire linteau ?</label>
+        <select class="inp" id="s-lint-p" onchange="previewCalc()">
+          <option value="1">Oui − linteau inclus</option>
+          <option value="0">Non</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- FENETRE -->
+    <div id="ui-fenetre" style="display:none">
+      <div style="background:rgba(58,143,255,.06);border:1px solid rgba(58,143,255,.2);border-radius:var(--r);padding:8px 12px;margin-bottom:8px;font-size:11px;color:var(--bl)">
+        ↓ Déduction : vitre + appui + linteau + caisson VR
+      </div>
+      <div class="frow f3" style="gap:8px;margin-bottom:8px">
+        <div class="fg">
+          <label class="lbl">Nbre fenêtres</label>
+          <input class="inp" id="s-nb-f" type="number" value="1" min="1" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Largeur nominale (cm)</label>
+          <input class="inp" id="s-lf" type="number" placeholder="120" step="1" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Ht calc. vitre (m)</label>
+          <input class="inp" id="s-hf" type="number" step="0.01" oninput="previewCalc()">
+        </div>
+      </div>
+      <div class="frow f3" style="gap:8px;margin-bottom:8px">
+        <div class="fg">
+          <label class="lbl">Déduire appui</label>
+          <select class="inp" id="s-app-f" onchange="previewCalc()"><option value="1">Oui</option><option value="0">Non</option></select>
+        </div>
+        <div class="fg">
+          <label class="lbl">Déduire linteau</label>
+          <select class="inp" id="s-lint-f" onchange="previewCalc()"><option value="1">Oui</option><option value="0">Non</option></select>
+        </div>
+        <div class="fg">
+          <label class="lbl">Déduire caisson VR</label>
+          <select class="inp" id="s-cais-f" onchange="previewCalc()"><option value="0">Non</option><option value="1">Oui</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTE-FENÊTRE -->
+    <div id="ui-pf" style="display:none">
+      <div class="frow f3" style="gap:8px;margin-bottom:8px">
+        <div class="fg">
+          <label class="lbl">Nbre</label>
+          <input class="inp" id="s-nb-pf" type="number" value="1" min="1" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Largeur nominale (cm)</label>
+          <input class="inp" id="s-lpf" type="number" placeholder="160" step="1" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Ht calc. (m)</label>
+          <input class="inp" id="s-hpf" type="number" step="0.01" oninput="previewCalc()">
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:8px">
+        <label class="lbl">Déduire linteau + caisson</label>
+        <select class="inp" id="s-lint-pf" onchange="previewCalc()"><option value="1">Oui</option><option value="0">Non</option></select>
+      </div>
+    </div>
+
+    <!-- AUTRE -->
+    <div id="ui-autre" style="display:none">
+      <div class="frow f4" style="gap:8px;margin-bottom:8px">
+        <div class="fg">
+          <label class="lbl">Nbre</label>
+          <input class="inp" id="s-nb-a" type="number" value="1" step="0.5" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Dim 1 (m)</label>
+          <input class="inp" id="s-d1" type="number" placeholder="0" step="0.01" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Dim 2 (m)</label>
+          <input class="inp" id="s-d2" type="number" placeholder="0" step="0.01" oninput="previewCalc()">
+        </div>
+        <div class="fg">
+          <label class="lbl">Dim 3 (m)</label>
+          <input class="inp" id="s-d3" type="number" placeholder="0" step="0.01" oninput="previewCalc()">
+        </div>
+      </div>
+      <div class="frow f2" style="gap:8px;margin-bottom:8px">
+        <div class="fg">
+          <label class="lbl">Mode</label>
+          <select class="inp" id="s-mode-a" onchange="previewCalc()">
+            <option value="mesure">Mesure (+)</option>
+            <option value="deduire">À déduire (−)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="lbl">Quantité manuelle</label>
+          <input class="inp" id="s-qman" type="number" placeholder="auto" step="0.001" oninput="previewCalc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Aperçu -->
+    <div class="preview-box" id="s-preview">Remplissez les dimensions pour voir le calcul…</div>
+
+    <button class="btn btn-or" style="width:100%;font-size:14px" onclick="addMesure()">✓ Ajouter cette mesure</button>
+  </div>
+
+  <!-- Liste des mesures saisies -->
+  <div id="mesures-list"></div>
+
+</div>
+
+<!-- ══ PAGE 2: RÉCAP ══ -->
+<div class="page" id="p2">
+  <div id="recap-content">
+    <div style="color:var(--t3);text-align:center;padding:40px;font-size:14px">Aucune mesure saisie.</div>
+  </div>
+</div>
+
+<!-- ══ PAGE 3: DOCUMENT ══ -->
+<div class="page" id="p3">
+  <div id="doc-content">
+    <div style="color:var(--t3);text-align:center;padding:40px;font-size:14px">Aucune donnée à afficher.</div>
+  </div>
+  <div class="noprt" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="btn btn-or" onclick="window.print()">🖨 Imprimer / PDF</button>
+  </div>
+</div>
+
+</div><!-- /pages -->
+
+<script>
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let S = {
+  mesures: [],
+  nid: 1
+};
+let currentTab = 0;
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+const g   = id => document.getElementById(id);
+const gv  = id => (g(id)||{}).value || '';
+const sv  = (id,v) => { const e=g(id); if(e&&v!=null) e.value=v; };
+const N   = (id,def=0) => parseFloat(gv(id)) || def;
+const uid = () => (S.nid++).toString();
+const fmt = (n,d=3) => (+n).toFixed(d);
+const fmtDA = n => (+n).toLocaleString('fr-FR',{maximumFractionDigits:2})+' DA';
+const escH = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// Paramètres projet
+const hsp    = () => parseFloat(gv('pp-hsp'))    || 3.10;
+const hpCalc = () => parseFloat(gv('pp-hporte')) || 2.35;
+const hfCalc = () => parseFloat(gv('pp-hfen'))   || 1.34;
+const hLint  = () => parseFloat(gv('pp-hlint'))  || 0.10;
+const hApp   = () => parseFloat(gv('pp-happ'))   || 0.06;
+const hCais  = () => parseFloat(gv('pp-hcais'))  || 0.30;
+const puVal  = () => parseFloat(gv('pp-pu'))     || 0;
+const pct    = () => (parseFloat(gv('pp-pct'))   || 100) / 100;
+
+// ═══════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════
+function goTab(i){
+  currentTab = i;
+  document.querySelectorAll('.tab').forEach((t,j) => t.classList.toggle('on', i===j));
+  document.querySelectorAll('.page').forEach((p,j) => p.classList.toggle('on', i===j));
+  if(i===0) refreshSummary();
+  if(i===1) { renderMesuresList(); updateTypeUI(); }
+  if(i===2) renderRecap();
+  if(i===3) renderDoc();
+}
+
+// ═══════════════════════════════════════════════
+//  TYPE UI
+// ═══════════════════════════════════════════════
+function updateTypeUI(){
+  const t = gv('s-type');
+  ['mur','surf','porte','fenetre','pf','autre'].forEach(k => {
+    g('ui-'+k).style.display = k===t ? 'block' : 'none';
+  });
+  // Pré-remplir hauteurs
+  if(t==='mur')    { if(!gv('s-haut'))  sv('s-haut', hsp()); }
+  if(t==='porte')  { if(!gv('s-hp'))    sv('s-hp', hpCalc()); }
+  if(t==='fenetre'){ if(!gv('s-hf'))    sv('s-hf', hfCalc()); }
+  if(t==='pf')     { if(!gv('s-hpf'))   sv('s-hpf', hpCalc()); }
+  previewCalc();
+}
+
+// ═══════════════════════════════════════════════
+//  CALCUL & PREVIEW
+// ═══════════════════════════════════════════════
+function computeFromForm(){
+  const t = gv('s-type');
+  let q = 0, isDed = false, label = '', extras = [];
+
+  if(t==='mur'){
+    const nb=N('s-nb',1), L=N('s-long'), H=N('s-haut', hsp());
+    q = nb*L*H;
+    label = `${nb}×${fmt(L,2)}m×${fmt(H,2)}m`;
+  }
+  else if(t==='surf'){
+    const nb=N('s-nb-s',1), L=N('s-long-s'), W=N('s-larg-s');
+    q = nb*L*W;
+    label = `${nb}×${fmt(L,2)}m×${fmt(W,2)}m`;
+  }
+  else if(t==='porte'){
+    isDed = true;
+    const nb=N('s-nb-p',1), lnom=N('s-lp'), hc=N('s-hp', hpCalc());
+    const lc = (lnom+5)/100;
+    const lint = N('s-lint-p',1) ? nb*(lc+0.20)*hLint() : 0;
+    q = nb*lc*hc + lint;
+    label = `Porte ${lnom}×${Math.round(hc*100)}cm − déduction`;
+    if(lint>0) extras.push({label:`Linteau porte`, q: fmt(nb*(lc+0.20)*hLint(),3)});
+  }
+  else if(t==='fenetre'){
+    isDed = true;
+    const nb=N('s-nb-f',1), lnom=N('s-lf'), hc=N('s-hf', hfCalc());
+    const lc = (lnom+5)/100;
+    const app  = N('s-app-f',1)  ? nb*lc*hApp()              : 0;
+    const lint = N('s-lint-f',1) ? nb*(lc+0.20)*hLint()     : 0;
+    const cais = N('s-cais-f',0) ? nb*(lc+0.20)*hCais()     : 0;
+    q = nb*lc*hc + app + lint + cais;
+    label = `Fenêtre ${lnom}×${Math.round(hc*100)}cm − déduction`;
+    if(app>0)  extras.push({label:'Appui fen.',  q:fmt(app,3)});
+    if(lint>0) extras.push({label:'Linteau fen.',q:fmt(lint,3)});
+    if(cais>0) extras.push({label:'Caisson VR',  q:fmt(cais,3)});
+  }
+  else if(t==='pf'){
+    isDed = true;
+    const nb=N('s-nb-pf',1), lnom=N('s-lpf'), hc=N('s-hpf', hpCalc());
+    const lc = (lnom+5)/100;
+    const doLint = N('s-lint-pf',1);
+    const lint = doLint ? nb*(lc+0.20)*hLint() : 0;
+    const cais = doLint ? nb*(lc+0.20)*hCais() : 0;
+    q = nb*lc*hc + lint + cais;
+    label = `Porte-fen. ${lnom}×${Math.round(hc*100)}cm − déduction`;
+    if(lint>0) extras.push({label:'Linteau PF',q:fmt(lint,3)});
+    if(cais>0) extras.push({label:'Caisson PF',q:fmt(cais,3)});
+  }
+  else if(t==='autre'){
+    const nb=N('s-nb-a',1);
+    const qman = gv('s-qman');
+    if(qman!==''){
+      q = parseFloat(qman)||0;
+    } else {
+      const d1=N('s-d1'),d2=N('s-d2'),d3=N('s-d3');
+      const dims=[d1,d2,d3].filter(x=>x>0);
+      q = nb*(dims.length ? dims.reduce((a,b)=>a*b,1) : 0);
+    }
+    isDed = gv('s-mode-a')==='deduire';
+    label = isDed ? 'Déduction manuelle' : 'Mesure manuelle';
+  }
+
+  return {q: +fmt(q,3), isDed, label, extras};
+}
+
+function previewCalc(){
+  const pr = g('s-preview');
+  try{
+    const {q, isDed, label, extras} = computeFromForm();
+    if(q===0){pr.innerHTML='<span style="color:var(--t3)">Remplissez les dimensions…</span>';return;}
+    let html = isDed
+      ? `<span style="color:var(--re)">↓ Déduction : −${fmt(q)} m²</span>`
+      : `<span style="color:var(--g)">↑ Surface : +${fmt(q)} m²</span>`;
+    extras.forEach(e => {
+      html += `<br><span style="color:var(--re);margin-left:10px">↳ dont ${e.label} : −${e.q} m²</span>`;
+    });
+    pr.innerHTML = html;
+  }catch(e){pr.innerHTML='<span style="color:var(--t3)">Calcul impossible</span>';}
+}
+
+// ═══════════════════════════════════════════════
+//  AJOUT MESURE
+// ═══════════════════════════════════════════════
+function addMesure(){
+  const bloc  = gv('s-bloc').trim().toUpperCase();
+  const etage = gv('s-etage').trim().toUpperCase();
+  const appt  = gv('s-appt').trim().toUpperCase();
+  const empl  = gv('s-empl').trim().toUpperCase();
+
+  if(!empl){ toast('⚠ Entrer l\'emplacement / pièce'); return; }
+  if(!bloc && !appt){ toast('⚠ Entrer le bloc ou l\'appartement'); return; }
+
+  const {q, isDed, label, extras} = computeFromForm();
+  if(q===0){ toast('⚠ Quantité nulle – vérifier les dimensions'); return; }
+
+  const m = {
+    id: uid(),
+    bloc, etage, appt, empl,
+    type: gv('s-type'),
+    label,
+    q, isDed, extras
+  };
+  S.mesures.push(m);
+
+  // Mettre à jour les datalists
+  updateDatalist('dl-blocs', bloc);
+  updateDatalist('dl-appts', appt);
+
+  refreshSummary();
+  renderMesuresList();
+  toast(`✅ ${isDed?'Déduction':'Mesure'} ajoutée : ${isDed?'−':'+'}${fmt(q)} m²`);
+
+  // Reset dimensions seulement, garder bloc/étage/appt/empl pour saisie rapide
+  ['s-long','s-larg-s','s-lp','s-lf','s-lpf','s-d1','s-d2','s-d3','s-qman'].forEach(id=>sv(id,''));
+  sv('s-nb','1');sv('s-nb-s','1');sv('s-nb-p','1');sv('s-nb-f','1');sv('s-nb-pf','1');sv('s-nb-a','1');
+  previewCalc();
+}
+
+function updateDatalist(dlId, val){
+  if(!val) return;
+  const dl = g(dlId);
+  const existing = Array.from(dl.options).map(o=>o.value);
+  if(!existing.includes(val)){
+    const opt = document.createElement('option');
+    opt.value = val;
+    dl.appendChild(opt);
+  }
+}
+
+function deleteMesure(id){
+  S.mesures = S.mesures.filter(m=>m.id!==id);
+  refreshSummary();
+  renderMesuresList();
+  if(currentTab===2) renderRecap();
+  if(currentTab===3) renderDoc();
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER LISTE SAISIE
+// ═══════════════════════════════════════════════
+function renderMesuresList(){
+  const c = g('mesures-list');
+  if(!S.mesures.length){
+    c.innerHTML='<div style="color:var(--t3);font-size:13px;text-align:center;padding:30px">Aucune mesure saisie.</div>';
+    return;
+  }
+
+  // Grouper par bloc-etage-appt
+  const grouped = groupMesures(S.mesures);
+  let html = '';
+
+  grouped.forEach(bloc => {
+    html += `<div class="bloc-hdr">
+      <div class="bloc-hdr-left">
+        <span class="bloc-badge">BLOC ${bloc.bloc}</span>
+        <div>
+          <div class="bloc-title">${bloc.bloc} — ${bloc.etage}</div>
+          <div class="bloc-sub">${countItems(bloc)} mesure(s)</div>
+        </div>
+      </div>
+      <div class="bloc-total">${fmt(calcBlocNet(bloc))} m²</div>
+    </div>`;
+
+    bloc.appts.forEach(appt => {
+      const apptNet = calcApptNet(appt);
+      html += `<div class="zone-card">
+        <div class="zone-hdr">
+          <div class="zone-hdr-left">
+            <span class="zone-badge">${appt.appt||'ZONES'}</span>
+            <span class="zone-title">${appt.appt}</span>
+          </div>
+          <span style="font-family:monospace;font-size:13px;font-weight:700;color:${apptNet>=0?'var(--g)':'var(--re)'}">
+            ${apptNet>=0?'':'−'}${fmt(Math.abs(apptNet))} m²
+          </span>
+        </div>
+        <div class="zone-body">
+          <div class="lignes-wrap">`;
+
+      appt.mesures.forEach(m => {
+        html += `<div class="ligne ${m.isDed?'ded':''}">
+          <div class="ligne-desig ${m.isDed?'ded-lbl':''}">
+            ${m.isDed?'<span style="color:var(--re)">↓ déd. </span>':''}
+            <b>${escH(m.empl)}</b> — <span style="color:var(--t2)">${escH(m.label)}</span>
+          </div>
+          <div class="ligne-val ${m.isDed?'neg':'pos'}">${m.isDed?'−':'+'}${fmt(m.q)}</div>
+          <div class="ligne-act">
+            <button class="btn ic sm btn-re" onclick="deleteMesure('${m.id}')">✕</button>
+          </div>
+        </div>`;
+        (m.extras||[]).forEach(e => {
+          html += `<div class="ligne ded">
+            <div class="ligne-desig ded-lbl" style="padding-left:20px">↳ dont ${escH(e.label)}</div>
+            <div class="ligne-val neg">−${e.q}</div>
+            <div class="ligne-act"></div>
+          </div>`;
+        });
+      });
+
+      html += `</div></div></div>`;
+    });
+  });
+
+  c.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+//  GROUPAGE
+// ═══════════════════════════════════════════════
+function groupMesures(mesures){
+  const blocs = [];
+  mesures.forEach(m => {
+    const bKey = (m.bloc||'?') + '||' + (m.etage||'');
+    let bloc = blocs.find(b => b.key === bKey);
+    if(!bloc){ bloc={key:bKey,bloc:m.bloc||'?',etage:m.etage||'',appts:[]}; blocs.push(bloc); }
+    const aKey = m.appt||'ZONE';
+    let appt = bloc.appts.find(a => a.appt===aKey);
+    if(!appt){ appt={appt:aKey,mesures:[]}; bloc.appts.push(appt); }
+    appt.mesures.push(m);
+  });
+  return blocs;
+}
+
+function calcApptNet(appt){
+  return appt.mesures.reduce((s,m) => s + (m.isDed ? -m.q : m.q), 0);
+}
+function calcBlocNet(bloc){
+  return bloc.appts.reduce((s,a) => s + calcApptNet(a), 0);
+}
+function countItems(bloc){
+  return bloc.appts.reduce((s,a) => s + a.mesures.length, 0);
+}
+function totalNet(){
+  return S.mesures.reduce((s,m) => s + (m.isDed ? -m.q : m.q), 0);
+}
+
+// ═══════════════════════════════════════════════
+//  RÉSUMÉ
+// ═══════════════════════════════════════════════
+function refreshSummary(){
+  const net = totalNet();
+  const montant = net * puVal() * pct();
+  sv('s-pieces', S.mesures.length);
+  g('s-total').textContent = fmt(net) + ' m²';
+  g('s-montant').textContent = fmtDA(montant);
+}
+
+// ═══════════════════════════════════════════════
+//  RÉCAP PAGE 2
+// ═══════════════════════════════════════════════
+function renderRecap(){
+  const c = g('recap-content');
+  if(!S.mesures.length){
+    c.innerHTML='<div style="color:var(--t3);text-align:center;padding:40px">Aucune mesure saisie.</div>';
+    return;
+  }
+  const grouped = groupMesures(S.mesures);
+  let html = '';
+
+  grouped.forEach(bloc => {
+    const bNet = calcBlocNet(bloc);
+    html += `<div class="card" style="border-left:3px solid var(--or)">
+      <div class="ct">
+        <div class="ct-left">BLOC ${escH(bloc.bloc)} — ${escH(bloc.etage)}</div>
+        <span style="font-family:monospace;font-size:15px;font-weight:800;color:var(--or)">${fmt(bNet)} m²</span>
+      </div>`;
+
+    bloc.appts.forEach(appt => {
+      const aNet = calcApptNet(appt);
+      const brut = appt.mesures.filter(m=>!m.isDed).reduce((s,m)=>s+m.q,0);
+      const ded  = appt.mesures.filter(m=>m.isDed).reduce((s,m)=>s+m.q,0);
+      html += `<div style="margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div style="font-weight:700;font-size:13px">🏠 ${escH(appt.appt)}</div>
+          <span style="font-family:monospace;font-size:13px;font-weight:700;color:var(--g)">${fmt(aNet)} m²</span>
+        </div>
+        <div class="art-summary">
+          <div class="sum-item">
+            <div class="sum-val" style="color:var(--bl)">${fmt(brut)}</div>
+            <div class="sum-lbl">Brut m²</div>
+          </div>
+          <div style="font-size:18px;color:var(--t3)">−</div>
+          <div class="sum-item">
+            <div class="sum-val" style="color:var(--re)">${fmt(ded)}</div>
+            <div class="sum-lbl">Déduit m²</div>
+          </div>
+          <div style="font-size:18px;color:var(--t3)">=</div>
+          <div class="sum-item">
+            <div class="sum-val" style="color:var(--g)">${fmt(aNet)}</div>
+            <div class="sum-lbl">Net m²</div>
+          </div>
+        </div>`;
+
+      // Détail par emplacement
+      const empls = {};
+      appt.mesures.forEach(m => {
+        if(!empls[m.empl]) empls[m.empl]={pos:0,neg:0};
+        if(m.isDed) empls[m.empl].neg+=m.q;
+        else empls[m.empl].pos+=m.q;
+      });
+      html += `<div class="lignes-wrap" style="margin-top:8px">`;
+      Object.entries(empls).forEach(([empl,v]) => {
+        const net = v.pos - v.neg;
+        html += `<div class="ligne">
+          <div class="ligne-desig">${escH(empl)}</div>
+          ${v.pos>0 ? `<div class="ligne-val pos">+${fmt(v.pos)}</div>` : ''}
+          ${v.neg>0 ? `<div class="ligne-val neg">−${fmt(v.neg)}</div>` : ''}
+          <div class="ligne-val tot">${fmt(net)}</div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+    html += `</div>`;
+  });
+
+  // Total global
+  const net = totalNet();
+  const montant = net * puVal() * pct();
+  const tva = montant * 0.19;
+  const ttc = montant + tva;
+  html += `<div class="card" style="border:2px solid var(--or)">
+    <div class="ct"><div class="ct-left">TOTAL GÉNÉRAL</div></div>
+    <div class="sg">
+      <div class="sc g-col"><span class="sv">${fmt(net)} m²</span><div class="sl">Surface nette enduit</div></div>
+      <div class="sc"><span class="sv" style="color:var(--ya)">${fmtDA(montant)}</span><div class="sl">Montant HT</div></div>
+      <div class="sc"><span class="sv" style="color:var(--t2)">${fmtDA(tva)}</span><div class="sl">TVA 19%</div></div>
+      <div class="sc full"><span class="sv" style="color:var(--or)">${fmtDA(ttc)}</span><div class="sl">Total TTC</div></div>
+    </div>
+  </div>`;
+
+  c.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+//  DOCUMENT PAGE 3
+// ═══════════════════════════════════════════════
+function renderDoc(){
+  const c = g('doc-content');
+  if(!S.mesures.length){
+    c.innerHTML='<div style="color:var(--t3);text-align:center;padding:40px">Aucune donnée.</div>';
+    return;
+  }
+
+  const titre  = gv('pp-titre') || 'PROJET DE CONSTRUCTION';
+  const ent    = gv('pp-ent')   || '—';
+  const moa    = gv('pp-moa')   || '—';
+  const nat    = gv('pp-nat')   || '01';
+  const date   = gv('pp-date')  || new Date().toLocaleDateString('fr-FR');
+  const qm     = parseFloat(gv('pp-qm')) || 0;
+  const pu     = puVal();
+  const pctv   = pct();
+
+  const grouped = groupMesures(S.mesures);
+  let rows = '';
+  let totalBrut = 0, totalDed = 0;
+
+  grouped.forEach(bloc => {
+    rows += `<tr class="bloc-row">
+      <td colspan="8" style="padding:6px 10px">📦 BLOC ${escH(bloc.bloc)} — ${escH(bloc.etage)}</td>
+    </tr>`;
+
+    bloc.appts.forEach(appt => {
+      rows += `<tr class="zone-row">
+        <td colspan="8" style="padding:5px 10px 5px 20px">🏠 ${escH(appt.appt)}</td>
+      </tr>`;
+
+      appt.mesures.forEach((m, i) => {
+        if(!m.isDed) totalBrut += m.q;
+        else totalDed += m.q;
+        const sign = m.isDed ? '−' : '+';
+        const cls  = m.isDed ? 'ded-row' : '';
+        rows += `<tr class="${cls}">
+          <td class="c">${i+1}</td>
+          <td style="padding-left:${m.isDed?'24':'14'}px">${m.isDed?'↓ ':''}<b>${escH(m.empl)}</b> — ${escH(m.label)}</td>
+          <td class="c">m²</td>
+          <td class="r" style="color:${m.isDed?'#c00':'#1a7a3a'}">${sign}${fmt(m.q)}</td>
+          <td class="r">${fmt(m.q)}</td>
+          <td class="r">${pu>0?fmtDA(m.q*pu*pctv):'—'}</td>
+        </tr>`;
+        (m.extras||[]).forEach(e => {
+          rows += `<tr class="ded-row">
+            <td></td>
+            <td style="padding-left:36px;font-size:10px;color:#999">↳ dont ${escH(e.label)}</td>
+            <td class="c">m²</td>
+            <td class="r" style="color:#c00">−${e.q}</td>
+            <td></td><td></td>
+          </tr>`;
+        });
+      });
+
+      const aNet = calcApptNet(appt);
+      rows += `<tr class="subtot-row">
+        <td colspan="3" style="text-align:right;padding:4px 10px;font-size:11px">Sous-total ${escH(appt.appt)}</td>
+        <td class="r">${fmt(aNet)}</td>
+        <td class="r">${fmt(aNet)}</td>
+        <td class="r">${pu>0?fmtDA(aNet*pu*pctv):'—'}</td>
+      </tr>`;
+    });
+  });
+
+  const net = totalBrut - totalDed;
+  const montant = net * pu * pctv;
+  const tva = montant * 0.19;
+  const ttc = montant + tva;
+
+  c.innerHTML = `<div class="doc-wrap">
+    <div class="doc-hdr">
+      <h3>ATTACHEMENT N° ${escH(nat)} — ENDUIT</h3>
+      <p>Projet : ${escH(titre)}</p>
+      <p>Entrepreneur : ${escH(ent)} &nbsp;|&nbsp; Maître d'Ouvrage : ${escH(moa)}</p>
+      <p>Date : ${escH(date)} &nbsp;|&nbsp; Avancement : ${Math.round(pctv*100)}%</p>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="doc-tbl" style="min-width:600px">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th style="text-align:left">DÉSIGNATION</th>
+          <th>UNITÉ</th>
+          <th>QUANTITÉ</th>
+          <th>NETTE</th>
+          <th>MONTANT (DA)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+        <tr style="background:#f0f4f8">
+          <td colspan="3" style="text-align:right;color:#555">Surface brute</td>
+          <td class="r">${fmt(totalBrut)}</td><td class="r">${fmt(totalBrut)}</td><td></td>
+        </tr>
+        <tr style="background:#fff8f8">
+          <td colspan="3" style="text-align:right;color:#c00">Total déductions</td>
+          <td class="r" style="color:#c00">−${fmt(totalDed)}</td><td></td><td></td>
+        </tr>
+        <tr class="subtot-row">
+          <td colspan="3" style="text-align:right">Surface nette</td>
+          <td class="r">${fmt(net)}</td><td class="r">${fmt(net)}</td>
+          <td class="r">${pu>0?fmtDA(montant):'—'}</td>
+        </tr>
+        ${pu>0 ? `
+        <tr style="background:#f0f4f8">
+          <td colspan="5" style="text-align:right;color:#555">TVA 19%</td>
+          <td class="r" style="color:#555">${fmtDA(tva)}</td>
+        </tr>
+        <tr class="tot-row">
+          <td colspan="5" style="text-align:right;padding:8px">TOTAL TTC</td>
+          <td class="r">${fmtDA(ttc)}</td>
+        </tr>` : ''}
+        ${qm>0 ? `
+        <tr style="background:#e8f5e8">
+          <td colspan="4" style="text-align:right;font-weight:700">Qté Marché : ${fmt(qm)} m²</td>
+          <td class="r" style="font-weight:700;color:#1a7a3a">${fmt(net)} / ${fmt(qm)}</td>
+          <td class="r" style="font-weight:700;color:#1a7a3a">${fmt(qm>0?(net/qm*100):0,1)} %</td>
+        </tr>` : ''}
+      </tbody>
+    </table>
+    </div>
+    <div class="doc-sign">
+      <span>P/L'Entrepreneur</span>
+      <span>P/ Maître d'Ouvrage</span>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+//  SAVE / LOAD
+// ═══════════════════════════════════════════════
+function saveData(){
+  const data = {
+    S,
+    params:{
+      titre:gv('pp-titre'),ent:gv('pp-ent'),moa:gv('pp-moa'),
+      nat:gv('pp-nat'),date:gv('pp-date'),pct:gv('pp-pct'),
+      pu:gv('pp-pu'),qm:gv('pp-qm'),
+      hsp:gv('pp-hsp'),hporte:gv('pp-hporte'),hfen:gv('pp-hfen'),
+      hlint:gv('pp-hlint'),happ:gv('pp-happ'),hcais:gv('pp-hcais')
+    }
+  };
+  localStorage.setItem('enduitpro_v1', JSON.stringify(data));
+  toast('💾 Projet sauvegardé');
+}
+
+function loadData(){
+  const raw = localStorage.getItem('enduitpro_v1');
+  if(!raw) return;
+  try{
+    const d = JSON.parse(raw);
+    if(d.S) S = d.S;
+    if(d.params){
+      const p = d.params;
+      sv('pp-titre',p.titre);sv('pp-ent',p.ent);sv('pp-moa',p.moa);
+      sv('pp-nat',p.nat);sv('pp-date',p.date);sv('pp-pct',p.pct);
+      sv('pp-pu',p.pu);sv('pp-qm',p.qm);
+      sv('pp-hsp',p.hsp);sv('pp-hporte',p.hporte);sv('pp-hfen',p.hfen);
+      sv('pp-hlint',p.hlint);sv('pp-happ',p.happ);sv('pp-hcais',p.hcais);
+    }
+    refreshSummary();
+    toast('✅ Données restaurées');
+  }catch(e){ console.error(e); }
+}
+
+function clearAll(){
+  if(!confirm('Supprimer toutes les mesures ?')) return;
+  S = {mesures:[], nid:1};
+  refreshSummary();
+  renderMesuresList();
+  toast('🗑 Données effacées');
+}
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+let toastT;
+function toast(msg){
+  clearTimeout(toastT);
+  const old = document.getElementById('_toast');
+  if(old) old.remove();
+  const d = document.createElement('div');
+  d.id = '_toast';
+  d.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2d3d;border:1px solid rgba(255,140,66,.4);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:999;animation:fi .25s ease;box-shadow:0 4px 20px rgba(0,0,0,.6);white-space:nowrap';
+  d.textContent = msg;
+  document.body.appendChild(d);
+  toastT = setTimeout(()=>d.remove(), 3000);
+}
+
+// ═══════════════════════════════════════════════
+//  PWA
+// ═══════════════════════════════════════════════
+function setupPWA(){
+  const m = {
+    name:'EnduitPro BTP', short_name:'EnduitPro',
+    display:'standalone', background_color:'#0f1923', theme_color:'#ff8c42',
+    start_url:'.',
+    icons:[{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%23ff8c42"/><text y=".9em" font-size="80">🪣</text></svg>',sizes:'any',type:'image/svg+xml'}]
+  };
+  g('ml').href = URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/json'}));
+  if('serviceWorker' in navigator){
+    const sw=`const C='ep1';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['.']))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+    navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  setupPWA();
+  g('pp-date').value = new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}).split('/').join('-');
+  loadData();
+  sv('s-haut', hsp());
+  sv('s-hp',   hpCalc());
+  sv('s-hf',   hfCalc());
+  sv('s-hpf',  hpCalc());
+  updateTypeUI();
+  refreshSummary();
+  renderMesuresList();
+  if(!S.mesures.length){
+    setTimeout(()=>toast('👋 Remplir Bloc / Étage / Appt / Emplacement puis ajouter les mesures'),600);
+  }
+});
+</script>
+</body>
+</html>
